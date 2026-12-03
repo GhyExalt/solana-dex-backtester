@@ -1,0 +1,1 @@
+{"description":"Solana DEX strategy backtester powered by the CoinGecko API — Long Tail Hackathon, Trading & Financial Markets track","license":"MIT","main":"server.js","name":"solana-dex-backtester","scripts":{"start":"node server.js"},"version":"1.0.0"}
