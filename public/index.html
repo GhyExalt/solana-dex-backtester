@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana DEX Strategy Backtester — Long Tail x CoinGecko</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Solana DEX Strategy Backtester</h1>
+  <p class="sub">Test trading rules on <strong>real Solana pool history</strong> — including tokens
+  and pools that have since died (no survivorship bias). Fees &amp; slippage are
+  applied to every trade and shown next to every result.</p>
+  <p class="attr">Data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> · Powered by CoinGecko API</p>
+</header>
+
+<main>
+  <section class="card" id="picker">
+    <h2>1 · Pick a pool</h2>
+    <div class="row">
+      <input id="tokenInput" type="text" placeholder="Token mint address, e.g. So11111111111111111111111111111111111111112 (SOL)" value="So11111111111111111111111111111111111111112">
+      <button id="loadPoolsBtn">Load pools</button>
+    </div>
+    <div class="row">
+      <input id="searchInput" type="text" placeholder="Search a coin (e.g. solana, bonk)…">
+      <button id="searchBtn">Search</button>
+    </div>
+    <div id="searchResults"></div>
+    <label>Pool
+      <select id="poolSelect"></select>
+    </label>
+    <div class="row">
+      <label>History (days)
+        <select id="daysSelect">
+          <option value="90">90</option>
+          <option value="180" selected>180</option>
+          <option value="365">365</option>
+        </select>
+      </label>
+      <button id="loadDataBtn">Load candles</button>
+      <span id="dataStatus" class="status"></span>
+    </div>
+    <p class="note">Top pools are ordered by reserve in USD. Dead pools stay in the
+    history — a strategy that only looks good on survivors is a strategy that lies.</p>
+  </section>
+
+  <section class="card" id="strategy">
+    <h2>2 · Strategy &amp; costs</h2>
+    <div class="grid">
+      <label><input type="checkbox" id="useMA" checked> MA crossover</label>
+      <label>Fast MA <input id="fastMA" type="number" value="10" min="2" max="200"></label>
+      <label>Slow MA <input id="slowMA" type="number" value="30" min="3" max="400"></label>
+      <label><input type="checkbox" id="useRSI"> RSI filter</label>
+      <label>RSI period <input id="rsiPeriod" type="number" value="14" min="2" max="50"></label>
+      <label>RSI buy below <input id="rsiBuy" type="number" value="30" min="5" max="50"></label>
+      <label>RSI sell above <input id="rsiSell" type="number" value="70" min="50" max="95"></label>
+      <label>Starting capital ($) <input id="capital" type="number" value="1000" min="10"></label>
+      <label>Fee per trade (%) <input id="feePct" type="number" value="0.3" min="0" step="0.05"></label>
+      <label>Slippage per trade (%) <input id="slippagePct" type="number" value="0.1" min="0" step="0.05"></label>
+    </div>
+    <button id="runBtn" class="primary" disabled>Run backtest</button>
+    <p class="note">Long-only, one position at a time. Enter on signal, exit on the
+    opposite signal. Fee + slippage are charged on <em>every</em> trade (assumptions,
+    shown next to every result) — not hidden in a footnote.</p>
+  </section>
+
+  <section class="card" id="results" hidden>
+    <h2>3 · Results</h2>
+    <div id="metrics" class="metrics"></div>
+    <canvas id="chart" width="900" height="360"></canvas>
+    <p class="legend"><span class="dot strat"></span> Strategy equity
+       <span class="dot bh"></span> Buy &amp; hold (same fees, same slippage)</p>
+    <h3>Trades</h3>
+    <div id="tradeList"></div>
+    <p class="attr">Price history: Data by CoinGecko · Powered by CoinGecko API</p>
+  </section>
+</main>
+
+<footer>
+  <p>Built for the Long Tail Hackathon (Trading &amp; Financial Markets) · Solana + CoinGecko API ·
+  Not financial advice. Past pool performance does not predict future returns.</p>
+</footer>
+
+<script src="backtest.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
