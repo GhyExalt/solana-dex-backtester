@@ -36,7 +36,17 @@
       var solUsdc = data.pools.find(function (p) { return p.name === 'SOL / USDC'; });
       if (solUsdc) sel.value = solUsdc.id;
       setStatus(data.pools.length + ' pools loaded (Data by CoinGecko).');
-    } catch (e) { setStatus('Failed to load pools: ' + e.message); }
+    } catch (e) {
+      // Static-hosting fallback: no server proxy, so offer the cached
+      // SOL/USDC pool (real CoinGecko candles, served as sample data).
+      var sel = $('poolSelect');
+      sel.innerHTML = '';
+      var opt = document.createElement('option');
+      opt.value = 'Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE';
+      opt.textContent = 'SOL / USDC — reserve $17,620,084 (sample)';
+      sel.appendChild(opt);
+      setStatus('Live API unavailable — sample pool loaded (Data by CoinGecko).');
+    }
   });
 
   $('searchBtn').addEventListener('click', async function () {
@@ -79,7 +89,19 @@
       setStatus(candles.length + ' daily candles loaded for ' + currentPoolName +
         ' (' + fmtDate(candles[0].t) + ' → ' + fmtDate(candles[candles.length - 1].t) + ')' +
         (data.sample ? ' — SAMPLE data (live API unavailable)' : ' — Data by CoinGecko'));
-    } catch (e) { setStatus('Failed to load candles: ' + e.message); }
+    } catch (e) {
+      // Static-hosting fallback: load the cached real SOL/USDC candles.
+      try {
+        var sres = await fetch('sample-data.json');
+        var sdata = await sres.json();
+        candles = sdata.candles || [];
+        if (!candles.length) { setStatus('No candles returned.'); return; }
+        $('runBtn').disabled = false;
+        setStatus(candles.length + ' daily candles loaded for ' + currentPoolName +
+          ' (' + fmtDate(candles[0].t) + ' → ' + fmtDate(candles[candles.length - 1].t) + ')' +
+          ' — SAMPLE data (live API unavailable, Data by CoinGecko)');
+      } catch (e2) { setStatus('Failed to load candles: ' + e.message); }
+    }
   });
 
   // --- Run backtest + render results ---
